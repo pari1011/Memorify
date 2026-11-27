@@ -14,7 +14,8 @@ class MemoryCreate(BaseModel):
     content: str
     source: str
 
-
+class MemoryUpdate(BaseModel):
+    content: str
 @app.get("/")
 def home():
     return {"message": "Welcome to Memorify!"}
@@ -56,3 +57,40 @@ def get_memory(memory_id: int):
         )
 
     return result
+
+@app.put("/memories/{memory_id}")
+def update_memory(memory_id: int, memory: MemoryUpdate):
+
+    result = engine.update_memory(
+        memory_id=memory_id,
+        new_content=memory.content
+    )
+
+    if not result:
+        raise HTTPException(
+            status_code=404,
+            detail="Memory not found"
+        )
+
+    updated_memory = engine.get_memory(memory_id)
+
+    return {
+        "message": "Memory updated successfully",
+        "memory": updated_memory
+    }
+
+@app.delete("/memories/{memory_id}")
+def delete_memory(memory_id: int):
+
+    result = engine.delete_memory(memory_id)
+
+    if not result:
+        raise HTTPException(
+            status_code=404,
+            detail="Memory not found"
+        )
+
+    return {
+        "message": "Memory deleted successfully",
+        "memory_id": memory_id
+    }

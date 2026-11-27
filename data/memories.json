@@ -36,13 +36,6 @@
             "source": "session_01"
         },
         {
-            "id": 7,
-            "project": "PulseMesh",
-            "category": "architecture",
-            "content": "parii load balancing",
-            "source": "session_01"
-        },
-        {
             "id": 8,
             "project": "PulseMesh",
             "category": "architecture",
