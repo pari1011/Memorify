@@ -1,13 +1,6 @@
 {
     "memories": [
         {
-            "id": 1,
-            "project": "PulseMesh",
-            "category": "architecture",
-            "content": "Uses round robin and least connections load balancing",
-            "source": "session_01"
-        },
-        {
             "id": 3,
             "project": "PulseMesh",
             "category": "technology",
@@ -41,6 +34,20 @@
             "category": "architecture",
             "content": "parii load balancing",
             "source": "session_01"
+        },
+        {
+            "id": 9,
+            "project": "Memorify",
+            "category": "Backend",
+            "content": "Memorify is a persistent memory backend for AI assistants",
+            "source": "manual"
+        },
+        {
+            "id": 10,
+            "project": "PulseMesh",
+            "category": "Systems",
+            "content": "PulseMesh is a Go-based reverse proxy and load balancer",
+            "source": "manual"
         }
     ]
 }

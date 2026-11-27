@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from storage import load_memories
 from memory_engine import MemoryEngine
 
@@ -9,19 +9,21 @@ engine = MemoryEngine()
 
 
 class MemoryCreate(BaseModel):
-    project: str
-    category: str
-    content: str
-    source: str
+    project: str = Field(min_length=1)
+    category: str = Field(min_length=1)
+    content: str = Field(min_length=1)
+    source: str = Field(min_length=1)
+
 
 class MemoryUpdate(BaseModel):
-    content: str
+    content: str = Field(min_length=1)
+
 @app.get("/")
 def home():
     return {"message": "Welcome to Memorify!"}
 
 
-@app.post("/memories")
+@app.post("/memories", status_code=201)
 def create_memory(memory: MemoryCreate):
 
     try:
@@ -44,7 +46,16 @@ def create_memory(memory: MemoryCreate):
 def get_all_memories():
     data = load_memories()
     return data
+@app.get("/memories/search")
+def search_memories(keyword: str):
 
+    results = engine.search_memory(keyword)
+
+    return {
+        "keyword": keyword,
+        "results": results,
+        "count": len(results)
+    }
 @app.get("/memories/{memory_id}")
 def get_memory(memory_id: int):
 
@@ -61,23 +72,27 @@ def get_memory(memory_id: int):
 @app.put("/memories/{memory_id}")
 def update_memory(memory_id: int, memory: MemoryUpdate):
 
-    result = engine.update_memory(
-        memory_id=memory_id,
-        new_content=memory.content
-    )
-
-    if not result:
-        raise HTTPException(
-            status_code=404,
-            detail="Memory not found"
+    try:
+        result = engine.update_memory(
+            memory_id=memory_id,
+            new_content=memory.content
         )
 
-    updated_memory = engine.get_memory(memory_id)
+        if not result:
+            raise HTTPException(
+                status_code=404,
+                detail="Memory not found"
+            )
 
-    return {
-        "message": "Memory updated successfully",
-        "memory": updated_memory
-    }
+        updated_memory = engine.get_memory(memory_id)
+
+        return {
+            "message": "Memory updated successfully",
+            "memory": updated_memory
+        }
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
 @app.delete("/memories/{memory_id}")
 def delete_memory(memory_id: int):
@@ -93,4 +108,15 @@ def delete_memory(memory_id: int):
     return {
         "message": "Memory deleted successfully",
         "memory_id": memory_id
+    }
+
+@app.get("/memories/project/{project}")
+def get_project_memories(project: str):
+
+    results = engine.get_project_memories(project)
+
+    return {
+        "project": project,
+        "results": results,
+        "count": len(results)
     }
