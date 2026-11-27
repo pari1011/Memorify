@@ -1,0 +1,53 @@
+{
+    "memories": [
+        {
+            "id": 1,
+            "project": "PulseMesh",
+            "category": "architecture",
+            "content": "Uses round robin and least connections load balancing",
+            "source": "session_01"
+        },
+        {
+            "id": 3,
+            "project": "PulseMesh",
+            "category": "technology",
+            "content": "Built using Go",
+            "source": "session_01"
+        },
+        {
+            "id": 4,
+            "project": "Orbis",
+            "category": "technology",
+            "content": "Uses React and Node.js",
+            "source": "session_02"
+        },
+        {
+            "id": 5,
+            "project": "PulseMesh",
+            "category": "architecture",
+            "content": "Uses round robin load balancing",
+            "source": "session_01"
+        },
+        {
+            "id": 6,
+            "project": "PulseMesh",
+            "category": "architecture",
+            "content": "Uses round robin load balancing",
+            "source": "session_01"
+        },
+        {
+            "id": 7,
+            "project": "PulseMesh",
+            "category": "architecture",
+            "content": "parii load balancing",
+            "source": "session_01"
+        },
+        {
+            "id": 8,
+            "project": "PulseMesh",
+            "category": "architecture",
+            "content": "parii load balancing",
+            "source": "session_01"
+        }
+    ]
+}
