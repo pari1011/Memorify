@@ -1,7 +1,7 @@
 import os
 import psycopg
 from dotenv import load_dotenv
-
+from pgvector.psycopg import register_vector
 load_dotenv()
 
 
@@ -13,7 +13,7 @@ def get_connection():
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD")
     )
-
+    register_vector(connection)
     return connection
 
 def execute_query(query, params=None, fetchone=False, fetchall=True):
