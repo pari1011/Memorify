@@ -1,6 +1,5 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from storage import load_memories
 from memory_engine import MemoryEngine
 
 app = FastAPI()
@@ -44,8 +43,8 @@ def create_memory(memory: MemoryCreate):
 
 @app.get("/memories")
 def get_all_memories():
-    data = load_memories()
-    return data
+    return engine.get_all_memories()
+
 @app.get("/memories/search")
 def search_memories(keyword: str):
 
