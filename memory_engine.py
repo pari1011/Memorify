@@ -1,6 +1,7 @@
 
 from database import execute_query
-
+from embeddings import generate_embedding
+from pgvector import Vector
 class MemoryEngine:
 
     def add_memory(self, project, category, content, source):
@@ -11,13 +12,14 @@ class MemoryEngine:
         raise ValueError("Content cannot be empty")
       if not source.strip():
         raise ValueError("Source cannot be empty")
+      embedding = generate_embedding(content)
       query = """
-      INSERT INTO memories (project, category, content, source)
-      VALUES (%s, %s, %s, %s)
-       RETURNING id, project, category, content, source, created_at;
-       """
+INSERT INTO memories (project, category, content, source, embedding)
+VALUES (%s, %s, %s, %s, %s)
+RETURNING id, project, category, content, source, created_at;
+"""
 
-      params = (project, category, content, source)
+      params = (project, category, content, source, embedding)
 
       result = execute_query(query, params, fetchone=True)
 
@@ -183,3 +185,36 @@ class MemoryEngine:
             memories.append(memory)
   
          return memories 
+
+    def semantic_search(self, query_text):
+        embedding = Vector(generate_embedding(query_text))
+        query = """
+SELECT
+    id,
+    project,
+    category,
+    content,
+    source,
+    created_at,
+    1 - (embedding <=> %s) AS similarity
+FROM memories
+WHERE embedding IS NOT NULL
+ORDER BY embedding <=> %s
+LIMIT 5;
+"""
+        results = execute_query(
+    query,
+    (embedding, embedding))
+        memories = []
+        for row in results:
+             memories.append({
+        "id": row[0],
+        "project": row[1],
+        "category": row[2],
+        "content": row[3],
+        "source": row[4],
+        "created_at": row[5],
+        "similarity": float(row[6])
+    })
+
+        return memories

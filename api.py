@@ -55,6 +55,11 @@ def search_memories(keyword: str):
         "results": results,
         "count": len(results)
     }
+
+@app.get("/memories/semantic-search")
+def semantic_search_memories(query: str):
+    return engine.semantic_search(query)
+
 @app.get("/memories/{memory_id}")
 def get_memory(memory_id: int):
 
