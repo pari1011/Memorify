@@ -60,6 +60,10 @@ def search_memories(keyword: str):
 def semantic_search_memories(query: str):
     return engine.semantic_search(query)
 
+@app.get("/memories/hybrid-search")
+def hybrid_search_memories(query: str):
+    return engine.hybrid_search(query)
+
 @app.get("/memories/{memory_id}")
 def get_memory(memory_id: int):
 
