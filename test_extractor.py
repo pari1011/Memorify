@@ -1,30 +1,30 @@
 from memory_extractor import extract_memories
 from memory_engine import MemoryEngine
-
+from memory_manager import process_memory
 engine = MemoryEngine()
 conversation = """
-I am developing DeployFlow, a CI/CD automation
-platform.
+I am developing a project called CampusConnect.
 
-It uses GitHub Actions to run automated tests
-whenever new code is pushed.
+The application is built using Django and React and Node Js.
+It helps college students find and register for
+technical workshops and events.
 
-I use Docker containers to package applications
-and ensure consistent deployment environments.
+I implemented JWT-based authentication
+for student login and registration and provided role based accesss control.
 
-The platform checks application health after
-deployment and reports failures.
+The application uses MongoDB to store
+student profiles and event information.
+
+I also added an email notification feature
+that sends registration confirmations to students.
 """
 
 result = extract_memories(conversation)
 
 for memory in result.memories:
 
-    saved_memory = engine.add_memory(
-        project=memory.project,
-        category=memory.category,
-        content=memory.content,
-        source="chat_conversation"
-    )
+    
+    response = process_memory(memory)
+    print(response)
 
-    print("\nSaved memory:", saved_memory)
+    
