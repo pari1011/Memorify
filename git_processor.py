@@ -30,7 +30,7 @@ IGNORED_DIRECTORIES = {
 def contains_sensitive_content(diff):
 
     patterns = [
-        r"-----BEGIN .*PRIVATE KEY-----",
+        r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\r?\n[A-Za-z0-9+/=\r\n]{100,}",
         r"(?i)(api_key|secret_key|password|access_token)"
         r"\s*[:=]\s*['\"][^'\"]+['\"]",
         r"(?i)AIza[0-9A-Za-z_-]{30,}",
@@ -41,6 +41,7 @@ def contains_sensitive_content(diff):
     for pattern in patterns:
 
         if re.search(pattern, diff):
+            
             return True
 
     return False
@@ -82,7 +83,7 @@ def filter_commit_files(commit):
 def prepare_commit_context(commit):
 
     relevant_files = filter_commit_files(commit)
-
+    
     # No useful files found
     if not relevant_files:
         return None
@@ -96,6 +97,7 @@ def prepare_commit_context(commit):
 # Ignore empty diffs
        if not diff.strip():
           continue
+       
 
 # Skip the entire commit if sensitive content is detected
        if contains_sensitive_content(diff):
