@@ -3,7 +3,7 @@ from memory_engine import MemoryEngine
 engine = MemoryEngine()
 
 results = engine.hybrid_search(
-    "What system investigates unexpected increases in cloud infrastructure spending?"
+    "What system investigates unexpected increases in cloud infrastructure spending?", "CostDetective"
 )
 
 for memory in results:

@@ -68,20 +68,20 @@ RETURNING id, project, category, content, source, created_at;
     def update_memory(self, memory_id, new_content):
         if not new_content.strip():
            raise ValueError("Content cannot be empty")
-
+        embedding = Vector(generate_embedding(new_content))
         query = """
-          UPDATE memories
-          SET content = %s
-          WHERE id = %s
-          RETURNING id;
-         """
+        UPDATE memories
+        SET content = %s,
+            embedding = %s
+        WHERE id = %s
+        RETURNING id;
+    """
 
         result = execute_query(
         query,
-        (new_content, memory_id),
+        (new_content, embedding, memory_id),
         fetchone=True
     )
-
         return result is not None
 
     def delete_memory(self, memory_id):
@@ -100,7 +100,7 @@ RETURNING id, project, category, content, source, created_at;
 
          return result is not None
 
-    def search_memory(self, keyword):
+    def search_memory(self, keyword, project=None):
 
          query = """
     SELECT
@@ -115,15 +115,16 @@ RETURNING id, project, category, content, source, created_at;
             plainto_tsquery('english', %s)
         ) AS rank
     FROM memories
-    WHERE to_tsvector('english', project || ' ' || category || ' ' || content)
-          @@ plainto_tsquery('english', %s)
+WHERE (%s::text IS NULL OR project ILIKE %s)
+AND to_tsvector('english', project || ' ' || category || ' ' || content)
+      @@ plainto_tsquery('english', %s)
     ORDER BY rank DESC
     LIMIT 5;
     """
 
          results = execute_query(
         query,
-        (keyword, keyword)
+         (keyword, project, project, keyword)
     )
 
          memories = []
@@ -193,7 +194,7 @@ RETURNING id, project, category, content, source, created_at;
   
          return memories 
 
-    def semantic_search(self, query_text):
+    def semantic_search(self, query_text, project=None):
         embedding = Vector(generate_embedding(query_text))
         query = """
 SELECT
@@ -205,13 +206,15 @@ SELECT
     created_at,
     1 - (embedding <=> %s) AS similarity
 FROM memories
-WHERE embedding IS NOT NULL
+WHERE (%s::text IS NULL OR project ILIKE %s)
+AND embedding IS NOT NULL
 ORDER BY embedding <=> %s
 LIMIT 5;
 """
         results = execute_query(
     query,
-    (embedding, embedding))
+    (embedding, project, project, embedding)
+)
         memories = []
         for row in results:
              memories.append({
@@ -226,9 +229,9 @@ LIMIT 5;
 
         return memories
 
-    def hybrid_search(self, query_text):
-        semantic_results = self.semantic_search(query_text)
-        keyword_results = self.search_memory(query_text)
+    def hybrid_search(self, query_text, project=None):
+        semantic_results = self.semantic_search(query_text, project)
+        keyword_results = self.search_memory(query_text, project)
         scores = {}
         memories = {}
         k = 60

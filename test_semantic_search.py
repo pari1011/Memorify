@@ -2,8 +2,9 @@ from memory_engine import MemoryEngine
 
 engine = MemoryEngine()
 
-results = engine.semantic_search(
-    "What system investigates unexpected increases in cloud infrastructure spending?"
+results=engine.semantic_search(
+    "load balancing algorithms",
+    "PulseMesh"
 )
 
 for memory in results:
