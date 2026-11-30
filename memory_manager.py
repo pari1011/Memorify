@@ -96,7 +96,7 @@ def validate_decision(decision, existing_memories):
         )
 
     return False
-def process_memory(memory):
+def process_memory(memory, source="chat_conversation"):
 
     existing_memories = engine.hybrid_search(
         memory.content,
@@ -109,7 +109,7 @@ def process_memory(memory):
             project=memory.project,
             category=memory.category,
             content=memory.content,
-            source="chat_conversation"
+            source=source
         )
 
     # Ask Gemini to compare
@@ -128,7 +128,7 @@ def process_memory(memory):
             project=memory.project,
             category=memory.category,
             content=memory.content,
-            source="chat_conversation"
+            source=source
         )
 
     # Handle DUPLICATE
