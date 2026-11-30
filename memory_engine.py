@@ -103,36 +103,43 @@ RETURNING id, project, category, content, source, created_at;
     def search_memory(self, keyword):
 
          query = """
-    SELECT id, project, category, content, source, created_at
+    SELECT
+        id,
+        project,
+        category,
+        content,
+        source,
+        created_at,
+        ts_rank(
+            to_tsvector('english', project || ' ' || category || ' ' || content),
+            plainto_tsquery('english', %s)
+        ) AS rank
     FROM memories
-    WHERE project ILIKE %s
-       OR category ILIKE %s
-       OR content ILIKE %s
-    ORDER BY id DESC;
+    WHERE to_tsvector('english', project || ' ' || category || ' ' || content)
+          @@ plainto_tsquery('english', %s)
+    ORDER BY rank DESC
+    LIMIT 5;
     """
-
-         search_term = f"%{keyword}%"
 
          results = execute_query(
         query,
-        (search_term, search_term, search_term)
-         )
+        (keyword, keyword)
+    )
 
          memories = []
-         for result in results:
-             memory = {
-            "id": result[0],
-            "project": result[1],
-            "category": result[2],
-            "content": result[3],
-            "source": result[4],
-            "created_at": result[5]
-              }
 
-             memories.append(memory)
+         for row in results:
+              memories.append({
+            "id": row[0],
+            "project": row[1],
+            "category": row[2],
+            "content": row[3],
+            "source": row[4],
+            "created_at": row[5],
+            "rank": float(row[6])
+        })
 
          return memories
-
     def get_project_memories(self, project):
 
          query = """
@@ -218,3 +225,41 @@ LIMIT 5;
     })
 
         return memories
+
+    def hybrid_search(self, query_text):
+        semantic_results = self.semantic_search(query_text)
+        keyword_results = self.search_memory(query_text)
+        scores = {}
+        memories = {}
+        k = 60
+
+    # Process semantic search results
+        for rank, memory in enumerate(semantic_results, start=1):
+
+             memory_id = memory["id"]
+
+             scores[memory_id] = scores.get(memory_id, 0) + 1 / (k + rank)
+
+             memories[memory_id] = memory
+
+    # Process keyword search results
+        for rank, memory in enumerate(keyword_results, start=1):
+
+              memory_id = memory["id"]
+
+              scores[memory_id] = scores.get(memory_id, 0) + 1 / (k + rank)
+
+              memories[memory_id] = memory
+
+    # Sort memories by their combined RRF score
+        ranked_memories = sorted(
+        memories.values(),
+        key=lambda memory: scores[memory["id"]],
+        reverse=True
+    )
+
+    # Attach final RRF score
+        for memory in ranked_memories:
+         memory["rrf_score"] = scores[memory["id"]]
+
+        return ranked_memories[:5]

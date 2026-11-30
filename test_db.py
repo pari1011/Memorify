@@ -2,7 +2,9 @@ from memory_engine import MemoryEngine
 
 engine = MemoryEngine()
 
-memories = engine.get_all_memories()
+results = engine.search_memory("round robin")
 
-for memory in memories:
-    print(memory)
+for memory in results:
+    print("\nProject:", memory["project"])
+    print("Content:", memory["content"])
+    print("Rank:", memory["rank"])
