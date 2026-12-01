@@ -3,7 +3,7 @@
 import git
 
 
-def get_recent_commits(repo_path=".", max_count=5):
+def get_recent_commits(repo_path="."):
 
     # Open the Git repository
     repo = git.Repo(
@@ -14,7 +14,7 @@ def get_recent_commits(repo_path=".", max_count=5):
     commits = []
 
     # Read recent commits
-    for commit in repo.iter_commits(max_count=max_count):
+    for commit in repo.iter_commits():
 
         commit_data = {
             "commit_id": commit.hexsha,
@@ -46,7 +46,7 @@ def get_recent_commits(repo_path=".", max_count=5):
 
         commits.append(commit_data)
 
-    return commits
+    return commits[::-1]
 
 
 # Test the function

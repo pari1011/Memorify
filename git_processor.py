@@ -172,13 +172,10 @@ def sync_git_repository():
     )
 
     repository = repo.working_dir
-
-    # Fetch recent commits
-    commits = get_recent_commits(
-        repo_path=repository,
-        max_count=5
-    )
     project_name = os.path.basename(repository)
+
+    # Fetch all commits, oldest first
+    commits = get_recent_commits(repo_path=repository)
 
     for commit in commits:
 
@@ -198,19 +195,24 @@ def sync_git_repository():
             continue
 
         print("\nProcessing commit:", context["message"])
-       
-        # Extract and save memories
-        results = process_git_commit(
-    context,
-    project_name
-)
 
-        # Mark commit as processed only after successful processing
-        mark_commit_processed(repository, commit_hash)
+        try:
+            # Extract and save memories
+            results = process_git_commit(
+                context,
+                project_name
+            )
 
-        print("Results:", results)
+            # Mark commit as processed only after successful processing
+            mark_commit_processed(repository, commit_hash)
+
+            print("Results:", results)
+
+        except Exception as e:
+            print("Failed to process commit:", commit_hash)
+            print("Error:", e)
+            continue
 
 
 if __name__ == "__main__":
     sync_git_repository()
-
